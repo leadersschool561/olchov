@@ -47,132 +47,135 @@ body.demo-mode { font-size: 20px; }
 .rank-leaders, .rank-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
 .rank-pill { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,0.14); padding: 3px 9px; border-radius: 999px; font-weight: 800; white-space: nowrap; }
 .rank-pill.me-pill { background: #f59e0b; color: #1e293b; }
-.sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; box-shadow: 0 0 6px #10b981; }
+.sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #f59e0b; display: inline-block; box-shadow: 0 0 6px #f59e0b; }
+.sync-dot.online { background: #10b981; box-shadow: 0 0 6px #10b981; }
+.sync-dot.offline { background: #ef4444; box-shadow: 0 0 6px #ef4444; }
 
-/* LAYOUT & CARDS */
-.container { max-width: 1200px; margin: 0 auto; padding: 14px 12px 60px; }
-.screen { display: none; animation: fadeIn 0.22s ease; }
+/* MAIN CONTAINER & SCREENS */
+.container { max-width: 1200px; margin: 0 auto; padding: 14px 12px 56px; }
+.screen { display: none; animation: fadeIn 0.25s ease; }
 .screen.active { display: block; }
-@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes popIn { 0% { transform: scale(0.9); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
 @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
 
+/* CARDS & BUTTONS */
 .card { background: var(--card); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); border: 2px solid rgba(37,99,235,0.08); margin-bottom: 14px; }
-.btn { border: none; border-radius: 14px; padding: 11px 18px; font-family: inherit; font-weight: 800; font-size: 0.96rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; box-shadow: 0 3px 0 rgba(0,0,0,0.14); transition: 0.15s; }
-.btn:active { transform: translateY(2px); }
+.btn { border: none; border-radius: 14px; padding: 11px 18px; font-family: inherit; font-weight: 800; font-size: 0.96rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; box-shadow: 0 4px 0 rgba(0,0,0,0.14); transition: 0.16s; }
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,0.14); }
 .btn-primary { background: linear-gradient(135deg,#2563eb,#3b82f6); color: #fff; }
 .btn-success { background: linear-gradient(135deg,#059669,#10b981); color: #fff; }
 .btn-warning { background: linear-gradient(135deg,#d97706,#f59e0b); color: #fff; }
 .btn-purple { background: linear-gradient(135deg,#6d28d9,#8b5cf6); color: #fff; }
 .btn-danger { background: linear-gradient(135deg,#dc2626,#ef4444); color: #fff; }
-.btn-light { background: #f1f5f9; color: var(--text); box-shadow: 0 2px 0 #cbd5e1; }
-.btn-sm { padding: 6px 12px; font-size: 0.86rem; min-height: 36px; border-radius: 10px; }
+.btn-light { background: #f1f5f9; color: var(--text); box-shadow: 0 3px 0 #cbd5e1; }
+.btn-sm { padding: 7px 12px; font-size: 0.86rem; min-height: 36px; border-radius: 11px; }
 
-/* HOME */
-.domain-strip { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 14px; }
-.domain-pick { background: #fff; border: 3px solid #e2e8f0; border-radius: 16px; padding: 11px 13px; cursor: pointer; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow); }
+/* HOME DOMAIN STRIP & HERO */
+.domain-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.domain-pick { background: #fff; border: 3px solid #e2e8f0; border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: var(--shadow); transition: 0.18s; }
+.domain-pick:hover { transform: translateY(-2px); }
 .domain-pick.active-uzunlik { border-color: #2563eb; background: #eff6ff; }
 .domain-pick.active-ogirlik { border-color: #10b981; background: #ecfdf5; }
 .domain-pick.active-vaqt { border-color: #f59e0b; background: #fffbeb; }
 
-.hero-card { background: linear-gradient(135deg,#2563eb,#7c3aed); color: #fff; border-radius: 24px; padding: 22px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; box-shadow: var(--shadow); margin-bottom: 16px; }
-.hero-title { font-size: 1.9rem; font-weight: 900; margin-bottom: 4px; }
-.hero-motto { color: #fef08a; font-weight: 800; margin-bottom: 8px; }
-.student-banner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 16px; box-shadow: var(--shadow); border: 2px solid var(--blue-l); }
-.progress-track { width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
-.progress-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--blue)); transition: width 0.4s; }
+.hero-card { background: linear-gradient(135deg,#2563eb,#7c3aed); color: #fff; border-radius: 22px; padding: 22px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+.hero-title { font-size: 1.85rem; font-weight: 900; margin-bottom: 4px; }
+.hero-motto { font-size: 1rem; color: #fef08a; font-weight: 800; margin-bottom: 8px; }
 
-.menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 12px; }
-.menu-tile { background: #fff; border-radius: 18px; padding: 16px; cursor: pointer; border: 2.5px solid transparent; box-shadow: var(--shadow); transition: 0.2s; display: flex; flex-direction: column; gap: 6px; }
+.student-banner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: #fff; border-radius: 18px; padding: 14px 16px; margin-bottom: 16px; box-shadow: var(--shadow); border: 2px solid var(--blue-l); }
+.progress-track { width: 100%; height: 12px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+.progress-fill { height: 100%; background: linear-gradient(90deg,var(--green),var(--blue)); border-radius: 999px; transition: width 0.4s; }
+
+/* MENU & SECTION HEADERS */
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.menu-tile { background: #fff; border-radius: 18px; padding: 16px; cursor: pointer; border: 2px solid transparent; box-shadow: var(--shadow); transition: 0.2s; display: flex; flex-direction: column; gap: 6px; }
 .menu-tile:hover { transform: translateY(-3px); border-color: var(--blue); }
-.tile-icon { width: 48px; height: 48px; border-radius: 14px; font-size: 1.65rem; display: flex; align-items: center; justify-content: center; background: var(--blue-l); }
+.tile-icon { width: 48px; height: 48px; border-radius: 14px; background: var(--blue-l); font-size: 1.55rem; display: flex; align-items: center; justify-content: center; }
 .menu-tile h3 { font-size: 1.05rem; font-weight: 900; }
 .menu-tile p { font-size: 0.85rem; color: var(--muted); }
-
-/* SECTIONS, MODULES, GAMES */
-.section-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.section-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 .section-header h2 { font-size: 1.35rem; font-weight: 900; color: var(--blue-d); }
+
+/* MODULES, CHOICES & FEEDBACK */
 .modules-grid, .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.module-card, .game-card { background: #fff; border-radius: 16px; padding: 15px; cursor: pointer; border: 2.5px solid var(--blue-l); transition: 0.18s; }
+.module-card, .game-card { background: #fff; border-radius: 16px; padding: 15px; cursor: pointer; border: 2px solid var(--blue-l); box-shadow: var(--shadow); transition: 0.18s; }
 .module-card.done { border-color: var(--green); background: #f0fdf4; }
-.mod-num, .game-badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-weight: 800; font-size: 0.78rem; background: var(--purple-l); color: var(--purple); }
+.mod-num, .game-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; background: var(--purple-l); color: var(--purple); font-weight: 800; font-size: 0.78rem; }
 .module-card.done .mod-num { background: var(--green); color: #fff; }
 .step-tabs, .lab-tabs, .imagine-tabs { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
-.step-tab { padding: 7px 12px; border-radius: 11px; border: 2px solid var(--blue-l); background: #fff; font-weight: 800; cursor: pointer; font-size: 0.86rem; }
+.step-tab { padding: 8px 14px; border-radius: 12px; border: 2px solid var(--blue-l); background: #fff; font-weight: 800; cursor: pointer; }
 .step-tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
 
 .choices-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin: 12px 0; }
-.choice-btn { background: #fff; border: 2.5px solid #cbd5e1; border-radius: 14px; padding: 13px 10px; font-size: 1.02rem; font-weight: 800; cursor: pointer; min-height: 52px; color: var(--text); font-family: inherit; }
+.choice-btn { background: #fff; border: 3px solid #cbd5e1; border-radius: 14px; padding: 13px 12px; font-size: 1.05rem; font-weight: 800; cursor: pointer; min-height: 54px; color: var(--text); transition: 0.15s; }
 .choice-btn:hover { border-color: var(--blue); background: var(--blue-l); }
 .choice-btn.correct { background: var(--green-l); border-color: var(--green); color: #065f46; }
 .choice-btn.wrong { background: var(--red-l); border-color: var(--red); color: #991b1b; animation: shake 0.3s; }
-
-.feedback-box { padding: 11px 14px; border-radius: 13px; margin-top: 10px; font-weight: 700; display: none; }
-.feedback-box.show { display: block; animation: popIn 0.2s; }
+.feedback-box { padding: 12px 14px; border-radius: 14px; margin-top: 10px; font-weight: 700; display: none; }
+.feedback-box.show { display: block; animation: popIn 0.2s ease; }
 .feedback-box.ok { background: var(--green-l); border: 2px solid var(--green); color: #065f46; }
 .feedback-box.err { background: var(--yellow-l); border: 2px solid var(--yellow); color: #92400e; }
 
-/* LAB & GAME WIDGETS */
-.lab-stage { background: #f8fafc; border: 2.5px dashed #94a3b8; border-radius: 16px; padding: 14px; position: relative; min-height: 255px; overflow: hidden; touch-action: none; user-select: none; }
-.ruler-box { position: relative; margin-top: 90px; background: linear-gradient(180deg,#fef08a,#fde047); border: 2.5px solid #ca8a04; border-radius: 9px; height: 78px; }
-.draggable-obj { position: absolute; cursor: grab; padding: 4px 8px; border-radius: 10px; border: 2px solid #1e293b; touch-action: none; z-index: 10; font-weight: 900; font-size: 0.85rem; color: #fff; display: flex; align-items: center; justify-content: center; }
+/* LAB, GAMES, TEAM, TABLES & MEDALS */
+.lab-stage { background: #f8fafc; border: 3px dashed #94a3b8; border-radius: 16px; padding: 14px; position: relative; min-height: 250px; overflow: hidden; touch-action: none; user-select: none; }
+.ruler-box { position: relative; margin-top: 86px; background: linear-gradient(180deg,#fef08a,#fde047); border: 2px solid #ca8a04; border-radius: 8px; height: 76px; overflow-x: auto; }
+.draggable-obj { position: absolute; cursor: grab; border-radius: 10px; border: 2px solid #1e293b; color: #fff; font-weight: 900; display: flex; align-items: center; justify-content: center; touch-action: none; z-index: 10; font-size: 0.85rem; }
 .staircase { display: flex; align-items: flex-end; justify-content: center; gap: 8px; flex-wrap: wrap; padding: 10px 4px; }
-.stair-step { border-radius: 13px 13px 5px 5px; padding: 8px 6px; color: #fff; font-weight: 900; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.14); }
+.stair-step { border-radius: 14px 14px 6px 6px; padding: 10px 6px; color: #fff; font-weight: 900; text-align: center; }
 .stair-step.active-step { outline: 4px solid #facc15; }
-.memory-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; max-width: 640px; margin: 12px auto; }
-.mem-card { background: linear-gradient(135deg,var(--blue),var(--purple)); color: #fff; border-radius: 13px; min-height: 70px; display: flex; align-items: center; justify-content: center; font-weight: 900; cursor: pointer; padding: 6px; text-align: center; border: 2.5px solid transparent; }
+
+.memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 640px; margin: 10px auto; }
+.mem-card { background: linear-gradient(135deg,var(--blue),var(--purple)); color: #fff; border-radius: 14px; min-height: 74px; display: flex; align-items: center; justify-content: center; font-weight: 900; cursor: pointer; border: 3px solid transparent; padding: 6px; text-align: center; }
 .mem-card.flipped { background: #fff; color: var(--text); border-color: var(--blue); }
 .mem-card.matched { background: var(--green-l); color: #065f46; border-color: var(--green); }
-.race-track { background: #334155; border-radius: 14px; padding: 12px 14px; position: relative; border: 3px solid #cbd5e1; margin: 10px 0; }
-.race-lane { border-bottom: 3px dashed #facc15; height: 46px; position: relative; }
-.race-car { position: absolute; top: 4px; font-size: 1.7rem; transition: left 0.4s; }
-.box-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(105px, 1fr)); gap: 10px; margin: 12px 0; }
-.mystery-box { background: linear-gradient(135deg,#f59e0b,#ea580c); color: #fff; border-radius: 14px; padding: 18px 8px; text-align: center; font-weight: 900; font-size: 1.15rem; cursor: pointer; box-shadow: 0 4px 0 #c2410c; }
-.mystery-box.opened { background: #e2e8f0; color: #64748b; box-shadow: none; }
-.sort-pool, .sort-target { display: flex; gap: 8px; flex-wrap: wrap; min-height: 58px; padding: 10px; border-radius: 13px; border: 2.5px dashed #94a3b8; background: #f8fafc; margin: 8px 0; }
-.sort-item { background: #fff; border: 2.5px solid var(--blue); border-radius: 11px; padding: 8px 12px; font-weight: 900; cursor: pointer; }
-.teams-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 12px; }
-.team-box { border-radius: 14px; padding: 12px; color: #fff; text-align: center; }
-.team-box.active-turn { outline: 4px solid #facc15; transform: scale(1.03); }
+.race-track { background: #334155; border-radius: 14px; padding: 10px 14px; border: 3px solid #cbd5e1; margin: 10px 0; }
+.race-lane { border-bottom: 2px dashed #facc15; position: relative; height: 42px; }
+.race-car { position: absolute; left: 0%; top: 2px; font-size: 1.7rem; transition: left 0.4s; }
+.box-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0; }
+.mystery-box { background: linear-gradient(135deg,#f59e0b,#ea580c); color: #fff; border-radius: 14px; padding: 18px 8px; text-align: center; font-weight: 900; font-size: 1.15rem; cursor: pointer; }
+.mystery-box.opened { background: #e2e8f0; color: #64748b; }
+.sort-pool, .sort-target { display: flex; gap: 8px; flex-wrap: wrap; min-height: 58px; padding: 10px; border-radius: 14px; border: 2px dashed #94a3b8; background: #f8fafc; margin: 8px 0; }
+.sort-item { background: #fff; border: 2px solid var(--blue); border-radius: 12px; padding: 8px 13px; font-weight: 800; cursor: pointer; }
 
-/* TABLES, MEDALS, INPUTS, MODALS */
-.data-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; }
+.teams-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.team-box { border-radius: 14px; padding: 12px; color: #fff; text-align: center; }
+.team-box.active-turn { outline: 4px solid #facc15; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 .data-table th, .data-table td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: left; }
 .data-table th { background: var(--blue-l); color: var(--blue-d); font-weight: 800; }
 .bar-row { display: flex; align-items: center; gap: 8px; margin: 7px 0; }
-.bar-label { width: 155px; font-weight: 700; font-size: 0.85rem; }
+.bar-label { width: 140px; font-weight: 700; font-size: 0.85rem; }
 .bar-bg { flex: 1; height: 20px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
-.bar-val { height: 100%; border-radius: 999px; color: #fff; font-size: 0.75rem; font-weight: 800; display: flex; align-items: center; justify-content: flex-end; padding-right: 7px; }
-.medals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
-.medal-card { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 11px; text-align: center; opacity: 0.48; filter: grayscale(1); }
+.bar-val { height: 100%; border-radius: 999px; color: #fff; font-size: 0.76rem; font-weight: 800; display: flex; align-items: center; justify-content: flex-end; padding-right: 7px; }
+.medals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: 10px; }
+.medal-card { background: #f8fafc; border: 2px solid #cbd5e1; border-radius: 14px; padding: 10px; text-align: center; opacity: 0.45; filter: grayscale(1); }
 .medal-card.earned { opacity: 1; filter: none; background: #fefce8; border-color: var(--yellow); }
-.input-lg { border: 2px solid #cbd5e1; border-radius: 12px; padding: 9px 12px; font-size: 16px; font-weight: 700; font-family: inherit; outline: none; background: #fff; color: var(--text); }
+
+.unit-blocks-wrap { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; justify-content: center; min-height: 92px; padding: 14px; background: #f8fafc; border: 2px dashed #94a3b8; border-radius: 14px; margin: 10px 0; }
+.compare-stage { display: flex; align-items: flex-end; justify-content: space-around; gap: 16px; min-height: 220px; padding: 18px 10px 10px; background: #eff6ff; border-radius: 16px; border: 2px solid var(--blue-l); margin: 12px 0; }
+.compare-bar { width: 68px; border-radius: 12px 12px 4px 4px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: #fff; transition: height 0.35s; }
+
+/* FORMS, MODALS & TOAST */
+.input-lg { border: 2px solid #cbd5e1; border-radius: 12px; padding: 9px 12px; font-size: 16px; font-weight: 700; font-family: inherit; outline: none; }
 .input-lg:focus { border-color: var(--blue); }
-
-.modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.68); z-index: 999; display: none; align-items: center; justify-content: center; padding: 12px; overflow-y: auto; }
-.modal-backdrop.open { display: flex; }
-.modal-card { background: #fff; border-radius: 20px; max-width: 520px; width: 100%; padding: 20px; max-height: 92vh; overflow-y: auto; animation: popIn 0.2s; }
-.auth-tabs { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-bottom: 12px; }
-.auth-tab-btn { border: 2px solid #cbd5e1; background: #f8fafc; color: var(--text); border-radius: 11px; padding: 8px 4px; font-weight: 800; font-size: 0.83rem; cursor: pointer; font-family: inherit; }
-.auth-tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
 .form-row { margin-bottom: 10px; }
-.form-row label { display: block; font-weight: 800; font-size: 0.86rem; margin-bottom: 3px; }
-.toast-msg { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 12px 20px; border-radius: 14px; font-weight: 800; z-index: 1200; display: none; max-width: 92vw; text-align: center; }
-.toast-msg.show { display: block; animation: popIn 0.2s; }
+.form-row label { display: block; font-weight: 800; font-size: 0.86rem; margin-bottom: 4px; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 999; display: none; align-items: center; justify-content: center; padding: 12px; overflow-y: auto; }
+.modal-backdrop.open { display: flex; }
+.modal-card { background: #fff; border-radius: 20px; max-width: 500px; width: 100%; padding: 20px; max-height: 90vh; overflow-y: auto; box-shadow: 0 12px 32px rgba(0,0,0,0.22); animation: popIn 0.2s ease; }
+.auth-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 14px; }
+.auth-tab { border: 2px solid #cbd5e1; background: #f8fafc; border-radius: 11px; padding: 8px 4px; font-weight: 800; font-size: 0.82rem; cursor: pointer; font-family: inherit; }
+.auth-tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.toast-msg { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 11px 18px; border-radius: 14px; font-weight: 800; font-size: 0.9rem; z-index: 1200; display: none; text-align: center; max-width: 92vw; }
+.toast-msg.show { display: block; animation: popIn 0.2s ease; }
 
-/* TASAVVUR OLAMI */
-.compare-stage { display: flex; align-items: flex-end; justify-content: space-around; gap: 16px; min-height: 220px; padding: 20px 12px 12px; background: linear-gradient(180deg,#eff6ff 0%,#f8fafc 85%,#e2e8f0 85%); border-radius: 16px; border: 2px solid var(--blue-l); margin: 12px 0; }
-.compare-bar { width: 68px; border-radius: 12px 12px 4px 4px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.6rem; transition: height 0.4s; }
-.unit-blocks-wrap { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; justify-content: center; min-height: 95px; padding: 14px; background: #f8fafc; border: 2.5px dashed #94a3b8; border-radius: 14px; margin: 10px 0; }
-
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   .domain-strip { grid-template-columns: 1fr; }
-  .domain-btn { flex: 1; justify-content: center; padding: 6px 6px; font-size: 0.82rem; }
-  #btnDemo, #btnFull { display: none; }
-  .choices-grid { grid-template-columns: 1fr 1fr; }
-  .memory-grid { grid-template-columns: repeat(3,1fr); }
-  .modal-backdrop { align-items: flex-start; }
-  .bar-label { width: 110px; }
+  .hero-title { font-size: 1.45rem; }
+  .memory-grid { grid-template-columns: repeat(3, 1fr); }
+  .hide-mob { display: none !important; }
+  .domain-btn { padding: 6px 10px; font-size: 0.84rem; }
 }
 @media print { .topbar, .no-print { display: none !important; } }
 </style>
@@ -185,35 +188,32 @@ body.demo-mode { font-size: 20px; }
       <div class="logo-badge" id="brandLogoBadge">📏</div>
       <div>
         <div id="brandMainTitle">UZUNLIKLAR OLAMI</div>
-        <div style="font-size:0.72rem;color:var(--muted);">3-sinf matematika</div>
+        <div style="font-size:0.7rem;color:var(--muted);font-weight:700;">3-sinf matematika</div>
       </div>
     </div>
     <div class="student-pill">
       <span>🧑‍🎓 <strong id="topName">O‘quvchi</strong></span>
       <span class="stat-chip">🏆 <span id="topScore">0</span></span>
       <span class="stat-chip">⭐ <span id="topStars">0</span></span>
-      <span class="stat-chip">🏅 <span id="topMedals">0</span></span>
+      <span class="stat-chip hide-mob">🏅 <span id="topMedals">0</span></span>
     </div>
     <div class="top-controls">
       <button class="icon-btn" onclick="navigate('home')" title="Bosh sahifa">🏠</button>
-      <button class="icon-btn active" id="btnSfx" onclick="toggleSfx()" title="Ovoz">🔊</button>
       <button class="icon-btn" id="btnVoice" onclick="toggleVoice()" title="Ovozli o‘qish">🗣️</button>
-      <button class="icon-btn" id="btnDemo" onclick="toggleDemoMode()" title="Katta shrift">🖥️</button>
-      <button class="icon-btn" id="btnFull" onclick="toggleFullscreen()" title="To‘liq ekran">⛶</button>
-      <button class="icon-btn" onclick="openLoginModal(false)" title="Hisob / Admin">👤</button>
+      <button class="icon-btn active" id="btnSfx" onclick="toggleSfx()" title="Ovoz effektlari">🔊</button>
+      <button class="icon-btn hide-mob" id="btnDemo" onclick="toggleDemoMode()" title="Katta shrift">🖥️</button>
+      <button class="icon-btn hide-mob" onclick="toggleFullscreen()" title="To‘liq ekran">⛶</button>
       <button class="icon-btn" onclick="openHelpModal()" title="Yordam">❓</button>
     </div>
   </div>
-
   <nav class="domain-nav">
-    <button class="domain-btn active d-uzunlik" id="domBtn-uzunlik" onclick="selectDomain('uzunlik')">📏 Uzunliklar</button>
+    <button class="domain-btn d-uzunlik active" id="domBtn-uzunlik" onclick="selectDomain('uzunlik')">📏 Uzunliklar</button>
     <button class="domain-btn d-ogirlik" id="domBtn-ogirlik" onclick="selectDomain('ogirlik')">⚖️ Og‘irliklar</button>
     <button class="domain-btn d-vaqt" id="domBtn-vaqt" onclick="selectDomain('vaqt')">⏰ Vaqt</button>
   </nav>
-
   <div class="rank-bar">
     <div class="rank-leaders" id="liveRankLeaders">
-      <span class="rank-pill"><span class="sync-dot"></span> Reyting tayyor</span>
+      <span class="rank-pill"><span class="sync-dot" id="syncDot"></span> <span id="syncStatusTxt">Ulanmoqda...</span></span>
     </div>
     <div class="rank-actions">
       <span class="rank-pill me-pill" id="myRankChip">Siz: —</span>
@@ -384,42 +384,40 @@ body.demo-mode { font-size: 20px; }
   </section>
 </main>
 
-<!-- AUTH MODAL -->
+<!-- LOGIN / REGISTER / ADMIN MODAL -->
 <div class="modal-backdrop" id="loginModal">
   <div class="modal-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="color:var(--blue-d);">👋 XUSH KELIBSIZ!</h3>
-      <button class="btn btn-sm btn-light" id="closeLoginBtn" style="display:none;" onclick="closeModal('loginModal')">✖️</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3>👋 Platformaga kirish</h3>
+      <button class="btn btn-sm btn-light" id="closeLoginBtn" onclick="closeModal('loginModal')">✖️</button>
     </div>
     <div class="auth-tabs">
-      <button class="auth-tab-btn active" id="tabRegBtn" onclick="switchAuthTab('register')">🆕 Yangi o‘quvchi</button>
-      <button class="auth-tab-btn" id="tabLogBtn" onclick="switchAuthTab('login')">🔑 Kirish</button>
-      <button class="auth-tab-btn" id="tabAdmBtn" onclick="switchAuthTab('admin')">🔐 Admin</button>
+      <button class="auth-tab active" id="tabRegBtn" onclick="switchAuthTab('register')">🆕 Yangi o‘quvchi</button>
+      <button class="auth-tab" id="tabLogBtn" onclick="switchAuthTab('login')">🔑 Kirish</button>
+      <button class="auth-tab" id="tabAdmBtn" onclick="switchAuthTab('admin')">🔐 Admin</button>
     </div>
 
     <div id="authFormRegister">
       <div class="form-row"><label>Ismingiz:</label><input id="regFirst" class="input-lg" style="width:100%;" placeholder="Masalan: Azizbek"></div>
       <div class="form-row"><label>Familiyangiz:</label><input id="regLast" class="input-lg" style="width:100%;" placeholder="Masalan: Karimov"></div>
-      <div class="form-row"><label>Sinf:</label>
-        <select id="regClass" class="input-lg" style="width:100%;"><option>3-A</option><option>3-B</option><option>3-V</option><option>3-G</option><option>4-A</option><option>4-B</option></select>
-      </div>
-      <div class="form-row"><label>Login yarating:</label><input id="regLogin" class="input-lg" style="width:100%;" placeholder="Masalan: azizbek3a" autocomplete="username"></div>
-      <div class="form-row"><label>Parol yarating:</label><input id="regPass" type="password" class="input-lg" style="width:100%;" placeholder="Kamida 3 ta belgi" autocomplete="new-password"></div>
-      <div id="regError" style="color:var(--red);font-weight:800;font-size:0.85rem;margin-bottom:8px;display:none;"></div>
-      <button class="btn btn-success" style="width:100%;" onclick="handleStudentRegister()">🚀 Ro‘yxatdan o‘tish</button>
+      <div class="form-row"><label>Sinfingiz:</label><select id="regClass" class="input-lg" style="width:100%;"><option>3-A</option><option>3-B</option><option>3-V</option><option>3-G</option><option>4-A</option></select></div>
+      <div class="form-row"><label>Login o‘ylab toping (lotin harf/raqam):</label><input id="regLogin" class="input-lg" style="width:100%;" placeholder="Masalan: azizbek3a" autocapitalize="none"></div>
+      <div class="form-row"><label>Parol yarating:</label><input id="regPass" type="password" class="input-lg" style="width:100%;" placeholder="Kamida 3 ta belgi"></div>
+      <div id="regError" style="color:var(--red);font-weight:800;font-size:0.85rem;margin-bottom:10px;display:none;"></div>
+      <button class="btn btn-success" style="width:100%;" onclick="handleStudentRegister()">🚀 Ro‘yxatdan o‘tish va boshlash</button>
     </div>
 
     <div id="authFormLogin" style="display:none;">
-      <div class="form-row"><label>Loginingiz:</label><input id="logLogin" class="input-lg" style="width:100%;" placeholder="Login" autocomplete="username"></div>
-      <div class="form-row"><label>Parolingiz:</label><input id="logPass" type="password" class="input-lg" style="width:100%;" placeholder="Parol" autocomplete="current-password"></div>
-      <div id="logError" style="color:var(--red);font-weight:800;font-size:0.85rem;margin-bottom:8px;display:none;"></div>
+      <div class="form-row"><label>Loginingiz:</label><input id="logLogin" class="input-lg" style="width:100%;" placeholder="Loginingizni kiriting" autocapitalize="none"></div>
+      <div class="form-row"><label>Parolingiz:</label><input id="logPass" type="password" class="input-lg" style="width:100%;" placeholder="Parolingizni kiriting"></div>
+      <div id="logError" style="color:var(--red);font-weight:800;font-size:0.85rem;margin-bottom:10px;display:none;"></div>
       <button class="btn btn-primary" style="width:100%;" onclick="handleStudentLogin()">🔑 Kirish</button>
     </div>
 
     <div id="authFormAdmin" style="display:none;">
-      <div class="form-row"><label>Admin logini:</label><input id="admModalLogin" class="input-lg" style="width:100%;" placeholder="Admin logini" autocomplete="username"></div>
-      <div class="form-row"><label>Admin paroli:</label><input id="admModalPass" type="password" class="input-lg" style="width:100%;" placeholder="Admin paroli" autocomplete="current-password"></div>
-      <div id="admModalError" style="color:var(--red);font-weight:800;font-size:0.85rem;margin-bottom:8px;display:none;"></div>
+      <div class="form-row"><label>Admin logini:</label><input id="admModalLogin" class="input-lg" style="width:100%;" placeholder="Admin logini" autocapitalize="none"></div>
+      <div class="form-row"><label>Admin paroli:</label><input id="admModalPass" type="password" class="input-lg" style="width:100%;" placeholder="Admin paroli"></div>
+      <div id="admModalError" style="color:var(--red);font-weight:800;font-size:0.85rem;margin-bottom:10px;display:none;"></div>
       <button class="btn btn-purple" style="width:100%;" onclick="handleAdminLoginFromModal()">🔐 Admin paneliga kirish</button>
     </div>
   </div>
@@ -427,9 +425,9 @@ body.demo-mode { font-size: 20px; }
 
 <!-- LEADERBOARD MODAL -->
 <div class="modal-backdrop" id="leaderboardModal" onclick="if(event.target===this)closeModal('leaderboardModal')">
-  <div class="modal-card" style="max-width:620px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3 style="color:var(--blue-d);">🏆 ONLAYN REYTING</h3>
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3>🏆 Barcha o‘quvchilar reytingi</h3>
       <button class="btn btn-sm btn-light" onclick="closeModal('leaderboardModal')">✖️</button>
     </div>
     <div id="leaderboardModalBody" style="overflow-x:auto;"></div>
@@ -439,14 +437,14 @@ body.demo-mode { font-size: 20px; }
 <!-- HELP MODAL -->
 <div class="modal-backdrop" id="helpModal" onclick="if(event.target===this)closeModal('helpModal')">
   <div class="modal-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-      <h3>❓ Ko‘rsatma</h3><button class="btn btn-sm btn-light" onclick="closeModal('helpModal')">✖️</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h3>❓ Qanday foydalaniladi?</h3>
+      <button class="btn btn-sm btn-light" onclick="closeModal('helpModal')">✖️</button>
     </div>
-    <ul style="padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:0.92rem;">
-      <li>Yuqoridan <strong>📏 Uzunliklar</strong>, <strong>⚖️ Og‘irliklar</strong> yoki <strong>⏰ Vaqt</strong> bo‘limini tanlang.</li>
-      <li>Yangi o‘quvchilar ro‘yxatdan o‘tadi, oldin qo‘shilganlar login-paroli bilan kiradi.</li>
-      <li>Barcha misollar tasodifiy va takrorlanmaydi. Ballar yuqoridagi reytingda ko‘rinadi.</li>
-      <li>Faqat <strong>Admin</strong> o‘quvchilar login-parolini ko‘ra oladi, parolni o‘zgartirishi va reytingni tozalashi mumkin.</li>
+    <ul style="padding-left:18px;display:flex;flex-direction:column;gap:8px;font-size:0.92rem;">
+      <li><strong>3 ta bo‘lim:</strong> Yuqoridan 📏 Uzunliklar, ⚖️ Og‘irliklar yoki ⏰ Vaqt bo‘limini tanlang.</li>
+      <li><strong>Ballar va Reyting:</strong> Har bir to‘g‘ri javob ball qo‘shadi va yuqoridagi reytingda ko‘rinadi.</li>
+      <li><strong>Admin paneli:</strong> O‘quvchilarning login-parollarini ko‘rish, parolni o‘zgartirish va reytingni tozalash faqat Admin uchun ochiq.</li>
     </ul>
   </div>
 </div>
@@ -454,8 +452,8 @@ body.demo-mode { font-size: 20px; }
 <!-- CONFIRM MODAL -->
 <div class="modal-backdrop" id="confirmModal" onclick="if(event.target===this)closeModal('confirmModal')">
   <div class="modal-card">
-    <h3 style="margin-bottom:8px;">⚠️ Tasdiqlash</h3>
-    <p id="confirmModalText" style="margin-bottom:14px;color:var(--muted);"></p>
+    <h3 style="margin-bottom:10px;">⚠️ Tasdiqlash</h3>
+    <p id="confirmModalText" style="margin-bottom:16px;color:var(--muted);"></p>
     <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button class="btn btn-sm btn-light" onclick="closeModal('confirmModal')">Bekor qilish</button>
       <button class="btn btn-sm btn-danger" id="confirmModalOk">Ha, tasdiqlayman</button>
@@ -465,36 +463,119 @@ body.demo-mode { font-size: 20px; }
 
 <div id="toastMsg" class="toast-msg"></div>
 
-<!-- CLOUD SYNC (FIREBASE IF AVAILABLE) -->
+<!-- CLOUD SYNC (ONLINE DATABASE) -->
 <script type="module">
+// Agar faylni GitHub Pages kabi tashqi saytga joylasangiz, o‘z onlayn baza konfiguratsiyangizni shu yerga qo‘ying:
+const CUSTOM_CLOUD_CONFIG = null;
+
+window._pendingCloudStudents = window._pendingCloudStudents || [];
+window._cloudStatus = { state: 'connecting', text: 'Ulanmoqda...' };
+
+function notifyStatus(state, text) {
+  window._cloudStatus = { state, text };
+  if (typeof window.updateCloudStatusUI === 'function') window.updateCloudStatusUI(state, text);
+}
+
 try {
-  if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-    const cfg = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+  const rawCfg = (typeof __firebase_config !== 'undefined' && __firebase_config) ? __firebase_config : CUSTOM_CLOUD_CONFIG;
+  if (rawCfg) {
+    const cfg = typeof rawCfg === 'string' ? JSON.parse(rawCfg) : rawCfg;
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'olchovlar_olami_v5';
     const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
     const { getAuth, signInAnonymously, signInWithCustomToken } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
     const { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
-    const app = initializeApp(cfg), auth = getAuth(app), db = getFirestore(app);
-    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token).catch(() => signInAnonymously(auth));
-    else await signInAnonymously(auth);
-    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'students');
-    const cfgRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'admin');
-    window._cloudSync = {
-      enabled: true,
-      async saveStudent(st) { try { await setDoc(doc(colRef, st.id), st, { merge: true }); } catch(e){} },
-      async deleteStudent(id) { try { await deleteDoc(doc(colRef, id)); } catch(e){} },
-      async clearAll() { try { const s = await getDocs(colRef); await Promise.all(s.docs.map(d => deleteDoc(d.ref))); } catch(e){} },
-      async saveAdminPass(p) { try { await setDoc(cfgRef, { password: p }, { merge: true }); } catch(e){} }
-    };
-    onSnapshot(colRef, snap => {
-      const list = []; snap.forEach(d => list.push(d.data()));
-      if (typeof window.onCloudStudentsUpdate === 'function') window.onCloudStudentsUpdate(list);
-    });
-    onSnapshot(cfgRef, snap => {
-      if (snap.exists() && snap.data().password && typeof window.onCloudAdminPassUpdate === 'function') window.onCloudAdminPassUpdate(snap.data().password);
-    });
+
+    const app = initializeApp(cfg);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+      await signInWithCustomToken(auth, __initial_auth_token).catch(() => signInAnonymously(auth));
+    } else {
+      await signInAnonymously(auth);
+    }
+
+    if (!auth.currentUser) {
+      notifyStatus('offline', 'Oflayn (avtorizatsiya xatosi)');
+    } else {
+      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+      const cfgRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'admin');
+
+      window._cloudSync = {
+        enabled: true,
+        async saveStudent(st) {
+          if (!auth.currentUser || !st || !st.id) return false;
+          try {
+            const clean = JSON.parse(JSON.stringify(st));
+            await setDoc(doc(colRef, st.id), clean, { merge: true });
+            return true;
+          } catch (e) {
+            console.error('Save student error:', e);
+            return false;
+          }
+        },
+        async refreshStudents() {
+          if (!auth.currentUser) return;
+          try {
+            const snap = await getDocs(colRef);
+            const list = [];
+            snap.forEach(d => list.push(d.data()));
+            if (typeof window.onCloudStudentsUpdate === 'function') window.onCloudStudentsUpdate(list);
+          } catch (e) {
+            console.error('Refresh error:', e);
+          }
+        },
+        async deleteStudent(id) {
+          if (!auth.currentUser) return;
+          try { await deleteDoc(doc(colRef, id)); } catch (e) { console.error(e); }
+        },
+        async clearAll() {
+          if (!auth.currentUser) return;
+          try {
+            const s = await getDocs(colRef);
+            await Promise.all(s.docs.map(d => deleteDoc(d.ref)));
+          } catch (e) { console.error(e); }
+        },
+        async saveAdminPass(p) {
+          if (!auth.currentUser) return;
+          try { await setDoc(cfgRef, { password: p }, { merge: true }); } catch (e) { console.error(e); }
+        }
+      };
+
+      // Ulanishdan oldin navbatda turgan o‘quvchilarni darhol onlayn saqlash
+      if (window._pendingCloudStudents.length) {
+        const queue = [...window._pendingCloudStudents];
+        window._pendingCloudStudents = [];
+        for (const item of queue) {
+          await window._cloudSync.saveStudent(item);
+        }
+      }
+
+      onSnapshot(colRef, snap => {
+        const list = [];
+        snap.forEach(d => list.push(d.data()));
+        notifyStatus('online', 'Onlayn');
+        if (typeof window.onCloudStudentsUpdate === 'function') window.onCloudStudentsUpdate(list);
+      }, err => {
+        console.error('Students snapshot error:', err);
+        notifyStatus('offline', 'Oflayn (ulanish xatosi)');
+      });
+
+      onSnapshot(cfgRef, snap => {
+        if (snap.exists() && snap.data().password && typeof window.onCloudAdminPassUpdate === 'function') {
+          window.onCloudAdminPassUpdate(snap.data().password);
+        }
+      }, err => {
+        console.error('Config snapshot error:', err);
+      });
+    }
+  } else {
+    notifyStatus('offline', 'Oflayn (tashqi baza ulanmagan)');
   }
-} catch (e) {}
+} catch (e) {
+  console.error('Cloud init error:', e);
+  notifyStatus('offline', 'Oflayn');
+}
 </script>
 
 <script>
@@ -563,13 +644,8 @@ function createEmptyStudent(name = 'O‘quvchi', klass = '3-A', login = '', pass
   return { id:'st_'+Date.now()+'_'+randInt(100,9999), name, klass, login:login.toLowerCase().trim(), password:String(password||''), score:0, stars:0, streak:0, correct:0, wrong:0, completedModules:[], medals:[], gamesPlayed:{}, topics:{}, examHistory:[], updatedAt:Date.now() };
 }
 function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const p = JSON.parse(raw);
-      if (p && Array.isArray(p.students)) state = { ...state, ...p, adminPassword: p.adminPassword || DEFAULT_ADMIN_PASS, settings: { ...state.settings, ...(p.settings || {}) } };
-    }
-  } catch (e) {}
+  // Ma’lumotlar onlayn bazadan va joriy sessiya xotirasidan olinadi
+  if (!state.adminPassword) state.adminPassword = DEFAULT_ADMIN_PASS;
 }
 function currentStudent() {
   let st = state.students.find(s => s.id === state.activeStudentId);
@@ -580,18 +656,30 @@ function currentStudent() {
   return st;
 }
 function saveState(syncCloud = false) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-  if (syncCloud && window._cloudSync?.enabled) {
+  if (syncCloud) {
     const st = currentStudent();
-    if (st && st.login) { st.updatedAt = Date.now(); window._cloudSync.saveStudent(st); }
+    if (st && st.login) {
+      st.updatedAt = Date.now();
+      if (window._cloudSync?.enabled) {
+        window._cloudSync.saveStudent(st);
+      } else {
+        window._pendingCloudStudents = window._pendingCloudStudents || [];
+        window._pendingCloudStudents = window._pendingCloudStudents.filter(x => x.id !== st.id);
+        window._pendingCloudStudents.push(JSON.parse(JSON.stringify(st)));
+      }
+    }
   }
   updateTopUI();
   renderLiveRankingUI();
 }
+window.updateCloudStatusUI = function() {
+  renderLiveRankingUI();
+  if (document.getElementById('screen-teacher').classList.contains('active') && isAdminAuthenticated) renderTeacherPanel();
+};
 function getAllStudentsMerged() {
   const map = new Map();
   state.students.filter(s => s.login).forEach(s => map.set(s.id, s));
-  cloudStudents.forEach(cs => { const loc = map.get(cs.id); if (!loc || (cs.score||0) >= (loc.score||0)) map.set(cs.id, cs); });
+  cloudStudents.forEach(cs => { const loc = map.get(cs.id); if (!loc || (cs.updatedAt||0) >= (loc.updatedAt||0) || (cs.score||0) >= (loc.score||0)) map.set(cs.id, cs); });
   return [...map.values()].sort((a, b) => (b.score || 0) - (a.score || 0));
 }
 window.onCloudStudentsUpdate = function(list) {
@@ -599,8 +687,9 @@ window.onCloudStudentsUpdate = function(list) {
   cloudStudents.forEach(cs => {
     const i = state.students.findIndex(s => s.id === cs.id || (s.login && s.login === cs.login));
     if (i === -1) state.students.push(cs);
-    else if ((cs.score || 0) > (state.students[i].score || 0)) state.students[i] = { ...state.students[i], ...cs };
+    else if ((cs.updatedAt || 0) >= (state.students[i].updatedAt || 0) || (cs.score || 0) > (state.students[i].score || 0)) state.students[i] = { ...state.students[i], ...cs };
   });
+  updateTopUI();
   renderLiveRankingUI();
   if (document.getElementById('screen-teacher').classList.contains('active') && isAdminAuthenticated) renderTeacherPanel();
 };
@@ -641,12 +730,15 @@ function stopTimers() { activeTimers.forEach(t => clearInterval(t)); activeTimer
 function renderLiveRankingUI() {
   const leaders = document.getElementById('liveRankLeaders'), myChip = document.getElementById('myRankChip');
   const sorted = getAllStudentsMerged(), me = currentStudent();
+  const cs = window._cloudStatus || { state: 'connecting', text: 'Ulanmoqda...' };
+  const dotCls = cs.state === 'online' ? 'sync-dot online' : (cs.state === 'offline' ? 'sync-dot offline' : 'sync-dot');
+  const statusPill = `<span class="rank-pill" title="${esc(cs.text)}"><span class="${dotCls}"></span> ${cs.state==='online'?'Onlayn':(cs.state==='offline'?'Oflayn':'...')}</span>`;
   if (!sorted.length) {
-    leaders.innerHTML = '<span class="rank-pill"><span class="sync-dot"></span> Reyting bo‘sh — birinchi bo‘ling!</span>';
+    leaders.innerHTML = `${statusPill}<span class="rank-pill">Reyting bo‘sh — birinchi bo‘ling!</span>`;
     myChip.textContent = 'Siz: —'; return;
   }
   const m = ['🥇','🥈','🥉'];
-  leaders.innerHTML = '<span class="sync-dot"></span>' + sorted.slice(0,3).map((s,i) => `<span class="rank-pill">${m[i]} ${esc(s.name)} (${s.score||0})</span>`).join('');
+  leaders.innerHTML = statusPill + sorted.slice(0,3).map((s,i) => `<span class="rank-pill">${m[i]} ${esc(s.name)} (${s.score||0})</span>`).join('');
   const idx = sorted.findIndex(s => s.id === me.id || (me.login && s.login === me.login));
   myChip.textContent = idx !== -1 ? `Siz: ${idx+1}-o‘rin (${sorted[idx].score||0} ball)` : `Siz: ${me.score||0} ball`;
 }
@@ -683,7 +775,9 @@ function handleStudentRegister() {
   const st = createEmptyStudent(`${f} ${l}`, kl, lg, pw);
   state.students = state.students.filter(s => s.login);
   state.students.push(st); state.activeStudentId = st.id; isAdminAuthenticated = false;
-  saveState(true); closeModal('loginModal'); showToast(`Xush kelibsiz, ${st.name}!`);
+  saveState(true); closeModal('loginModal');
+  const onlineTxt = window._cloudSync?.enabled ? ' (Internetda saqlandi ✅)' : (window._cloudStatus?.state==='offline' ? ' (⚠️ Oflayn rejim — boshqa qurilmada ko‘rinmaydi)' : ' (Ulanish kutilmoqda...)');
+  showToast(`Xush kelibsiz, ${st.name}!${onlineTxt}`);
 }
 function handleStudentLogin() {
   const lg = document.getElementById('logLogin').value.trim().toLowerCase(), pw = document.getElementById('logPass').value.trim(), err = document.getElementById('logError');
@@ -1503,11 +1597,17 @@ function renderTeacherPanel() {
     </div>`; return;
   }
   const all = getAllStudentsMerged();
+  const cs = window._cloudStatus || { state: 'connecting', text: 'Ulanmoqda...' };
+  const statusBanner = cs.state === 'online'
+    ? `<div style="background:var(--green-l);border:2px solid var(--green);color:#065f46;padding:10px 14px;border-radius:12px;margin-bottom:12px;font-weight:800;font-size:0.88rem;">🟢 Onlayn baza ulangan — telefon va kompyuterdagi barcha o‘quvchilar real vaqtda ko‘rinadi.</div>`
+    : `<div style="background:var(--yellow-l);border:2px solid var(--yellow);color:#92400e;padding:10px 14px;border-radius:12px;margin-bottom:12px;font-weight:700;font-size:0.86rem;">🟠 <strong>Oflayn rejim (${esc(cs.text)}):</strong> Agar faylni GitHub Pages’ga yuklab ishlatayotgan bo‘lsangiz, telefon va kompyuter o‘zaro ko‘rinishi uchun kod ichidagi <code>CUSTOM_CLOUD_CONFIG</code> qismiga onlayn baza kalitini kiritish kerak.</div>`;
   box.innerHTML = `
     <div class="card">
+      ${statusBanner}
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <h3>🔐 Admin boshqaruvi</h3>
-        <div style="display:flex;gap:8px;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="if(window._cloudSync?.enabled){window._cloudSync.refreshStudents();showToast('Ro‘yxat yangilandi!');}else{showToast('Onlayn baza ulanmagan!');}">🔄 Yangilash</button>
           <button class="btn btn-danger btn-sm" onclick="adminClearAll()">🗑️ Reytingni tozalash</button>
           <button class="btn btn-light btn-sm" onclick="isAdminAuthenticated=false;renderTeacherPanel()">🚪 Chiqish</button>
         </div>
