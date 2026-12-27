@@ -402,21 +402,21 @@ body.demo-mode { font-size: 20px; }
       <div class="form-row"><label>Familiyangiz:</label><input id="regLast" class="input-lg" style="width:100%;" placeholder="Masalan: Karimov"></div>
       <div class="form-row"><label>Sinfingiz:</label><select id="regClass" class="input-lg" style="width:100%;"><option>3-A</option><option>3-B</option><option>3-V</option><option>3-G</option><option>4-A</option></select></div>
       <div class="form-row"><label>Login o‘ylab toping (lotin harf/raqam):</label><input id="regLogin" class="input-lg" style="width:100%;" placeholder="Masalan: azizbek3a" autocapitalize="none"></div>
-      <div class="form-row"><label>Parol yarating:</label><input id="regPass" type="password" class="input-lg" style="width:100%;" placeholder="Kamida 3 ta belgi"></div>
+      <div class="form-row"><label>Parol yarating:</label><input id="regPass" type="password" class="input-lg" style="width:100%;" placeholder="Kamida 3 ta belgi" onkeydown="if(event.key==='Enter')handleStudentRegister()"></div>
       <div id="regError" style="color:var(--red);font-weight:800;font-size:0.85rem;margin-bottom:10px;display:none;"></div>
-      <button class="btn btn-success" style="width:100%;" onclick="handleStudentRegister()">🚀 Ro‘yxatdan o‘tish va boshlash</button>
+      <button class="btn btn-success" id="btnRegSubmit" style="width:100%;" onclick="handleStudentRegister()">🚀 Ro‘yxatdan o‘tish va boshlash</button>
     </div>
 
     <div id="authFormLogin" style="display:none;">
       <div class="form-row"><label>Loginingiz:</label><input id="logLogin" class="input-lg" style="width:100%;" placeholder="Loginingizni kiriting" autocapitalize="none"></div>
-      <div class="form-row"><label>Parolingiz:</label><input id="logPass" type="password" class="input-lg" style="width:100%;" placeholder="Parolingizni kiriting"></div>
+      <div class="form-row"><label>Parolingiz:</label><input id="logPass" type="password" class="input-lg" style="width:100%;" placeholder="Parolingizni kiriting" onkeydown="if(event.key==='Enter')handleStudentLogin()"></div>
       <div id="logError" style="color:var(--red);font-weight:800;font-size:0.85rem;margin-bottom:10px;display:none;"></div>
-      <button class="btn btn-primary" style="width:100%;" onclick="handleStudentLogin()">🔑 Kirish</button>
+      <button class="btn btn-primary" id="btnLogSubmit" style="width:100%;" onclick="handleStudentLogin()">🔑 Kirish</button>
     </div>
 
     <div id="authFormAdmin" style="display:none;">
       <div class="form-row"><label>Admin logini:</label><input id="admModalLogin" class="input-lg" style="width:100%;" placeholder="Admin logini" autocapitalize="none"></div>
-      <div class="form-row"><label>Admin paroli:</label><input id="admModalPass" type="password" class="input-lg" style="width:100%;" placeholder="Admin paroli"></div>
+      <div class="form-row"><label>Admin paroli:</label><input id="admModalPass" type="password" class="input-lg" style="width:100%;" placeholder="Admin paroli" onkeydown="if(event.key==='Enter')handleAdminLoginFromModal()"></div>
       <div id="admModalError" style="color:var(--red);font-weight:800;font-size:0.85rem;margin-bottom:10px;display:none;"></div>
       <button class="btn btn-purple" style="width:100%;" onclick="handleAdminLoginFromModal()">🔐 Admin paneliga kirish</button>
     </div>
@@ -465,8 +465,20 @@ body.demo-mode { font-size: 20px; }
 
 <!-- CLOUD SYNC (ONLINE DATABASE) -->
 <script type="module">
-// Agar faylni GitHub Pages kabi tashqi saytga joylasangiz, o‘z onlayn baza konfiguratsiyangizni shu yerga qo‘ying:
-const CUSTOM_CLOUD_CONFIG = null;
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+// Sizning shaxsiy Firebase loyihangiz (olchov-c3cc1) konfiguratsiyasi:
+const CUSTOM_CLOUD_CONFIG = {
+  apiKey: "AIzaSyDxcmoZbJaL3tcjNl__BSjl4Yk1hTtdBso",
+  authDomain: "olchov-c3cc1.firebaseapp.com",
+  projectId: "olchov-c3cc1",
+  storageBucket: "olchov-c3cc1.firebasestorage.app",
+  messagingSenderId: "317065306555",
+  appId: "1:317065306555:web:42e99e11612521d319649e",
+  measurementId: "G-SKD1R11ZF9"
+};
 
 window._pendingCloudStudents = window._pendingCloudStudents || [];
 window._cloudStatus = { state: 'connecting', text: 'Ulanmoqda...' };
@@ -476,106 +488,135 @@ function notifyStatus(state, text) {
   if (typeof window.updateCloudStatusUI === 'function') window.updateCloudStatusUI(state, text);
 }
 
-try {
-  const rawCfg = (typeof __firebase_config !== 'undefined' && __firebase_config) ? __firebase_config : CUSTOM_CLOUD_CONFIG;
-  if (rawCfg) {
+async function initCloudSync() {
+  try {
+    const usingCustom = Boolean(CUSTOM_CLOUD_CONFIG);
+    const rawCfg = usingCustom
+      ? CUSTOM_CLOUD_CONFIG
+      : ((typeof __firebase_config !== 'undefined' && __firebase_config) ? __firebase_config : null);
+
+    if (!rawCfg) {
+      notifyStatus('offline', 'Oflayn (tashqi baza ulanmagan)');
+      return;
+    }
+
     const cfg = typeof rawCfg === 'string' ? JSON.parse(rawCfg) : rawCfg;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'olchovlar_olami_v5';
-    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
-    const { getAuth, signInAnonymously, signInWithCustomToken } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
-    const { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, getDocs } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+    const appId = usingCustom
+      ? 'olchovlar_olami_v5'
+      : (typeof __app_id !== 'undefined' ? __app_id : 'olchovlar_olami_v5');
 
     const app = initializeApp(cfg);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-      await signInWithCustomToken(auth, __initial_auth_token).catch(() => signInAnonymously(auth));
-    } else {
-      await signInAnonymously(auth);
+    // Avtorizatsiya ixtiyoriy: agar Firebase'da Anonymous yoqilmagan bo'lsa ham,
+    // Firestore (Test mode) bilan to'g'ridan-to'g'ri ishlashda davom etamiz.
+    try {
+      if (!usingCustom && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+        await signInWithCustomToken(auth, __initial_auth_token).catch(() => signInAnonymously(auth));
+      } else {
+        await signInAnonymously(auth);
+      }
+    } catch (authErr) {
+      console.warn('Anonymous auth yoqilmagan, Firestore to‘g‘ridan-to‘g‘ri ulanmoqda:', authErr?.code || authErr);
     }
 
-    if (!auth.currentUser) {
-      notifyStatus('offline', 'Oflayn (avtorizatsiya xatosi)');
-    } else {
-      const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'students');
-      const cfgRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'admin');
+    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+    const cfgRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'admin');
 
-      window._cloudSync = {
-        enabled: true,
-        async saveStudent(st) {
-          if (!auth.currentUser || !st || !st.id) return false;
-          try {
-            const clean = JSON.parse(JSON.stringify(st));
-            await setDoc(doc(colRef, st.id), clean, { merge: true });
-            return true;
-          } catch (e) {
-            console.error('Save student error:', e);
-            return false;
-          }
-        },
-        async refreshStudents() {
-          if (!auth.currentUser) return;
-          try {
-            const snap = await getDocs(colRef);
-            const list = [];
-            snap.forEach(d => list.push(d.data()));
-            if (typeof window.onCloudStudentsUpdate === 'function') window.onCloudStudentsUpdate(list);
-          } catch (e) {
-            console.error('Refresh error:', e);
-          }
-        },
-        async deleteStudent(id) {
-          if (!auth.currentUser) return;
-          try { await deleteDoc(doc(colRef, id)); } catch (e) { console.error(e); }
-        },
-        async clearAll() {
-          if (!auth.currentUser) return;
-          try {
-            const s = await getDocs(colRef);
-            await Promise.all(s.docs.map(d => deleteDoc(d.ref)));
-          } catch (e) { console.error(e); }
-        },
-        async saveAdminPass(p) {
-          if (!auth.currentUser) return;
-          try { await setDoc(cfgRef, { password: p }, { merge: true }); } catch (e) { console.error(e); }
+    window._cloudSync = {
+      enabled: true,
+      saveStudent: async (st) => {
+        if (!st || !st.id) return false;
+        try {
+          const clean = JSON.parse(JSON.stringify(st));
+          await setDoc(doc(colRef, st.id), clean, { merge: true });
+          return true;
+        } catch (err) {
+          console.error('Save student error:', err);
+          notifyStatus('offline', 'Saqlash xatosi: ' + (err.code || err.message));
+          return false;
         }
-      };
-
-      // Ulanishdan oldin navbatda turgan o‘quvchilarni darhol onlayn saqlash
-      if (window._pendingCloudStudents.length) {
-        const queue = [...window._pendingCloudStudents];
-        window._pendingCloudStudents = [];
-        for (const item of queue) {
-          await window._cloudSync.saveStudent(item);
+      },
+      deleteStudent: async (id) => {
+        if (!id) return false;
+        try {
+          await deleteDoc(doc(colRef, id));
+          return true;
+        } catch (err) {
+          console.error('Delete student error:', err);
+          return false;
+        }
+      },
+      clearAll: async () => {
+        try {
+          const snap = await getDocs(colRef);
+          const jobs = [];
+          snap.forEach(d => jobs.push(deleteDoc(d.ref)));
+          await Promise.all(jobs);
+          return true;
+        } catch (err) {
+          console.error('Clear all error:', err);
+          return false;
+        }
+      },
+      saveAdminPass: async (pass) => {
+        if (!pass) return false;
+        try {
+          await setDoc(cfgRef, { password: pass, updatedAt: Date.now() }, { merge: true });
+          return true;
+        } catch (err) {
+          console.error('Save admin pass error:', err);
+          return false;
+        }
+      },
+      refreshStudents: async () => {
+        try {
+          const snap = await getDocs(colRef);
+          const list = [];
+          snap.forEach(d => list.push(d.data()));
+          if (typeof window.onCloudStudentsUpdate === 'function') window.onCloudStudentsUpdate(list);
+          return list;
+        } catch (err) {
+          console.error('Refresh students error:', err);
+          return [];
         }
       }
+    };
 
-      onSnapshot(colRef, snap => {
-        const list = [];
-        snap.forEach(d => list.push(d.data()));
-        notifyStatus('online', 'Onlayn');
-        if (typeof window.onCloudStudentsUpdate === 'function') window.onCloudStudentsUpdate(list);
-      }, err => {
-        console.error('Students snapshot error:', err);
-        notifyStatus('offline', 'Oflayn (ulanish xatosi)');
-      });
-
-      onSnapshot(cfgRef, snap => {
-        if (snap.exists() && snap.data().password && typeof window.onCloudAdminPassUpdate === 'function') {
-          window.onCloudAdminPassUpdate(snap.data().password);
-        }
-      }, err => {
-        console.error('Config snapshot error:', err);
-      });
+    // Ulanishdan oldin yig‘ilib qolgan ma’lumotlarni bazaga yuborish
+    if (Array.isArray(window._pendingCloudStudents) && window._pendingCloudStudents.length) {
+      const queued = [...window._pendingCloudStudents];
+      window._pendingCloudStudents = [];
+      for (const qSt of queued) {
+        await window._cloudSync.saveStudent(qSt);
+      }
     }
-  } else {
-    notifyStatus('offline', 'Oflayn (tashqi baza ulanmagan)');
+
+    onSnapshot(colRef, snap => {
+      const list = [];
+      snap.forEach(d => list.push(d.data()));
+      notifyStatus('online', 'Onlayn');
+      if (typeof window.onCloudStudentsUpdate === 'function') window.onCloudStudentsUpdate(list);
+    }, err => {
+      console.error('Students snapshot error:', err);
+      notifyStatus('offline', 'Oflayn (Firestore ruxsat xatosi — Test mode tekshiring)');
+    });
+
+    onSnapshot(cfgRef, snap => {
+      if (snap.exists() && snap.data().password && typeof window.onCloudAdminPassUpdate === 'function') {
+        window.onCloudAdminPassUpdate(snap.data().password);
+      }
+    }, err => {
+      console.error('Config snapshot error:', err);
+    });
+  } catch (e) {
+    console.error('Cloud init error:', e);
+    notifyStatus('offline', 'Oflayn (' + (e.message || 'ulanish xatosi') + ')');
   }
-} catch (e) {
-  console.error('Cloud init error:', e);
-  notifyStatus('offline', 'Oflayn');
 }
+
+initCloudSync();
 </script>
 
 <script>
@@ -644,7 +685,20 @@ function createEmptyStudent(name = 'O‘quvchi', klass = '3-A', login = '', pass
   return { id:'st_'+Date.now()+'_'+randInt(100,9999), name, klass, login:login.toLowerCase().trim(), password:String(password||''), score:0, stars:0, streak:0, correct:0, wrong:0, completedModules:[], medals:[], gamesPlayed:{}, topics:{}, examHistory:[], updatedAt:Date.now() };
 }
 function loadState() {
-  // Ma’lumotlar onlayn bazadan va joriy sessiya xotirasidan olinadi
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        state = {
+          ...state,
+          ...parsed,
+          settings: { ...state.settings, ...(parsed.settings || {}) }
+        };
+      }
+    }
+  } catch (e) {}
+  if (!Array.isArray(state.students)) state.students = [];
   if (!state.adminPassword) state.adminPassword = DEFAULT_ADMIN_PASS;
 }
 function currentStudent() {
@@ -656,6 +710,7 @@ function currentStudent() {
   return st;
 }
 function saveState(syncCloud = false) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   if (syncCloud) {
     const st = currentStudent();
     if (st && st.login) {
@@ -742,49 +797,73 @@ function renderLiveRankingUI() {
   const idx = sorted.findIndex(s => s.id === me.id || (me.login && s.login === me.login));
   myChip.textContent = idx !== -1 ? `Siz: ${idx+1}-o‘rin (${sorted[idx].score||0} ball)` : `Siz: ${me.score||0} ball`;
 }
-function openLeaderboardModal() {
-  const sorted = getAllStudentsMerged(), me = currentStudent();
-  document.getElementById('leaderboardModalBody').innerHTML = !sorted.length
-    ? '<p style="text-align:center;color:var(--muted);padding:16px;">Hozircha o‘quvchilar yo‘q.</p>'
-    : `<table class="data-table"><thead><tr><th>O‘rin</th><th>Ism Familiya</th><th>Sinf</th><th>Ball</th><th>Yulduz</th></tr></thead><tbody>${sorted.map((s,i)=>{
-        const isMe = s.id === me.id || (me.login && s.login === me.login);
-        return `<tr style="${isMe?'background:#fef3c7;font-weight:900;':''}"><td>${i<3?['🥇 1','🥈 2','🥉 3'][i]:i+1}</td><td>${esc(s.name)}</td><td>${esc(s.klass)}</td><td><strong>${s.score||0}</strong></td><td>⭐ ${s.stars||0}</td></tr>`;
-      }).join('')}</tbody></table>`;
-  document.getElementById('leaderboardModal').classList.add('open');
-}
-function openLoginModal(mandatory = false) {
-  document.getElementById('closeLoginBtn').style.display = mandatory ? 'none' : 'inline-flex';
+function openLoginModal(forced = false) {
+  const closeBtn = document.getElementById('closeLoginBtn');
+  if (closeBtn) closeBtn.style.display = forced ? 'none' : 'inline-flex';
   switchAuthTab('register');
   document.getElementById('loginModal').classList.add('open');
 }
 function switchAuthTab(tab) {
-  ['Register','Login','Admin'].forEach(t => document.getElementById('authForm'+t).style.display = tab === t.toLowerCase() ? 'block' : 'none');
-  document.getElementById('tabRegBtn').classList.toggle('active', tab==='register');
-  document.getElementById('tabLogBtn').classList.toggle('active', tab==='login');
-  document.getElementById('tabAdmBtn').classList.toggle('active', tab==='admin');
+  const map = { register: ['tabRegBtn', 'authFormRegister'], login: ['tabLogBtn', 'authFormLogin'], admin: ['tabAdmBtn', 'authFormAdmin'] };
+  Object.entries(map).forEach(([k, [btnId, formId]]) => {
+    const b = document.getElementById(btnId), f = document.getElementById(formId);
+    if (b) b.classList.toggle('active', k === tab);
+    if (f) f.style.display = k === tab ? 'block' : 'none';
+  });
 }
-function handleStudentRegister() {
+function openLeaderboardModal() {
+  const all = getAllStudentsMerged(), me = currentStudent();
+  const body = document.getElementById('leaderboardModalBody');
+  if (!all.length) {
+    body.innerHTML = '<p style="text-align:center;color:var(--muted);padding:16px;">Hozircha reytingda o‘quvchilar yo‘q.</p>';
+  } else {
+    body.innerHTML = `<table class="data-table"><thead><tr><th>#</th><th>Ism Familiya</th><th>Sinf</th><th>Ball</th><th>⭐</th></tr></thead><tbody>${all.map((s,i) => `<tr style="${(s.id===me.id||(me.login&&s.login===me.login))?'background:#fef3c7;font-weight:900;':''}"><td>${i<3?['🥇','🥈','🥉'][i]:i+1}</td><td>${esc(s.name)}</td><td>${esc(s.klass)}</td><td><strong>${s.score||0}</strong></td><td>${s.stars||0}</td></tr>`).join('')}</tbody></table>`;
+  }
+  document.getElementById('leaderboardModal').classList.add('open');
+}
+async function handleStudentRegister() {
   const f = document.getElementById('regFirst').value.trim(), l = document.getElementById('regLast').value.trim();
   const kl = document.getElementById('regClass').value, lg = document.getElementById('regLogin').value.trim().toLowerCase(), pw = document.getElementById('regPass').value.trim();
-  const err = document.getElementById('regError');
+  const err = document.getElementById('regError'), btn = document.getElementById('btnRegSubmit');
   if (!f || !l) { err.textContent = 'Ism va familiyangizni kiriting!'; err.style.display = 'block'; return; }
   if (lg.length < 3 || lg === ADMIN_LOGIN) { err.textContent = 'Kamida 3 belgili boshqa login tanlang!'; err.style.display = 'block'; return; }
   if (pw.length < 3) { err.textContent = 'Parol kamida 3 belgidan iborat bo‘lsin!'; err.style.display = 'block'; return; }
-  if (getAllStudentsMerged().some(s => s.login === lg)) { err.textContent = 'Bu login band! «Kirish» orqali kiring.'; err.style.display = 'block'; return; }
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Tekshirilmoqda...'; }
+  if (window._cloudSync?.enabled) await window._cloudSync.refreshStudents();
+  if (getAllStudentsMerged().some(s => s.login === lg)) {
+    err.textContent = 'Bu login band! «Kirish» orqali kiring.'; err.style.display = 'block';
+    if (btn) { btn.disabled = false; btn.textContent = '🚀 Ro‘yxatdan o‘tish va boshlash'; }
+    return;
+  }
   err.style.display = 'none';
   const st = createEmptyStudent(`${f} ${l}`, kl, lg, pw);
   state.students = state.students.filter(s => s.login);
   state.students.push(st); state.activeStudentId = st.id; isAdminAuthenticated = false;
-  saveState(true); closeModal('loginModal');
-  const onlineTxt = window._cloudSync?.enabled ? ' (Internetda saqlandi ✅)' : (window._cloudStatus?.state==='offline' ? ' (⚠️ Oflayn rejim — boshqa qurilmada ko‘rinmaydi)' : ' (Ulanish kutilmoqda...)');
+  let savedOnline = false;
+  if (window._cloudSync?.enabled) {
+    savedOnline = await window._cloudSync.saveStudent(st);
+    saveState(false);
+  } else {
+    saveState(true);
+  }
+  if (btn) { btn.disabled = false; btn.textContent = '🚀 Ro‘yxatdan o‘tish va boshlash'; }
+  closeModal('loginModal');
+  const onlineTxt = savedOnline ? ' (Internetda saqlandi ✅)' : (window._cloudStatus?.state==='offline' ? ' (⚠️ Oflayn rejim)' : ' (Ulanish kutilmoqda...)');
   showToast(`Xush kelibsiz, ${st.name}!${onlineTxt}`);
 }
-function handleStudentLogin() {
-  const lg = document.getElementById('logLogin').value.trim().toLowerCase(), pw = document.getElementById('logPass').value.trim(), err = document.getElementById('logError');
+async function handleStudentLogin() {
+  const lg = document.getElementById('logLogin').value.trim().toLowerCase(), pw = document.getElementById('logPass').value.trim();
+  const err = document.getElementById('logError'), btn = document.getElementById('btnLogSubmit');
   if (lg === ADMIN_LOGIN && pw === (state.adminPassword || DEFAULT_ADMIN_PASS)) {
     err.style.display = 'none'; isAdminAuthenticated = true; closeModal('loginModal'); navigate('teacher'); showToast('Admin paneliga xush kelibsiz!'); return;
   }
-  const found = getAllStudentsMerged().find(s => s.login === lg && s.password === pw);
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Tekshirilmoqda...'; }
+  let found = getAllStudentsMerged().find(s => s.login === lg && s.password === pw);
+  if (!found && window._cloudSync?.enabled) {
+    await window._cloudSync.refreshStudents();
+    found = getAllStudentsMerged().find(s => s.login === lg && s.password === pw);
+  }
+  if (btn) { btn.disabled = false; btn.textContent = '🔑 Kirish'; }
   if (!found) { err.textContent = 'Login yoki parol noto‘g‘ri!'; err.style.display = 'block'; return; }
   err.style.display = 'none';
   if (!state.students.some(s => s.id === found.id)) state.students.push(found);
@@ -1136,6 +1215,7 @@ function switchLab(tab) {
 }
 
 function renderRulerLab(box) {
+  if (typeof window._rulerCleanup === 'function') { window._rulerCleanup(); window._rulerCleanup = null; }
   const o = LAB_OBJS[labObjIdx], maxCm = window.innerWidth<520?12:15, px = Math.max(22, Math.floor((Math.min(window.innerWidth-64,660)-30)/maxCm)), rw = maxCm*px+30;
   box.innerHTML = `<h3 style="margin-bottom:8px;">📏 Virtual chizg‘ich</h3>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">${LAB_OBJS.map((x,i)=>`<button class="btn btn-sm ${i===labObjIdx?'btn-purple':'btn-light'}" onclick="labObjIdx=${i};renderRulerLab(document.getElementById('labContent'))">${x.e} ${x.n}</button>`).join('')}</div>
@@ -1156,6 +1236,10 @@ function renderRulerLab(box) {
   const up = () => { dr=false; };
   el.addEventListener('mousedown',dn); window.addEventListener('mousemove',mv); window.addEventListener('mouseup',up);
   el.addEventListener('touchstart',dn,{passive:false}); window.addEventListener('touchmove',mv,{passive:false}); window.addEventListener('touchend',up);
+  window._rulerCleanup = () => {
+    window.removeEventListener('mousemove',mv); window.removeEventListener('mouseup',up);
+    window.removeEventListener('touchmove',mv); window.removeEventListener('touchend',up);
+  };
 }
 function checkRuler() {
   const o = LAB_OBJS[labObjIdx], v = parseFloat(document.getElementById('rIn').value), fb = document.getElementById('rFb');
@@ -1294,15 +1378,26 @@ function runQuizBasedGame(v, id) {
     const fb = document.getElementById('gqFb');
     if (activeGameQ.options[i] === activeGameQ.answer) {
       ok++; recordAnswer(activeGameQ.topic, true, 15); btn.classList.add('correct');
-      document.querySelectorAll('#gqOpts button').forEach(b=>b.disabled=true);
-      fb.className='feedback-box show ok'; fb.innerHTML='✅ '+activeGameQ.explanation;
-      setTimeout(()=>{ idx++; draw(); }, 950);
+      document.querySelectorAll('#gqOpts button').forEach(b => b.disabled = true);
+      fb.className = 'feedback-box show ok'; fb.innerHTML = '✅ ' + activeGameQ.explanation;
+      setTimeout(() => { idx++; draw(); }, 1000);
     } else {
-      recordAnswer(activeGameQ.topic, false, 0); btn.classList.add('wrong'); btn.disabled=true;
-      fb.className='feedback-box show err'; fb.innerHTML='💡 Yana o‘ylab ko‘ring!';
+      recordAnswer(activeGameQ.topic, false, 0); btn.classList.add('wrong'); btn.disabled = true;
+      fb.className = 'feedback-box show err'; fb.innerHTML = '💡 Yana o‘ylab ko‘ring!';
     }
   };
   draw();
+}
+
+function getDomainTopic(kind) {
+  const m = {
+    tushuncha: { uzunlik:'uzunlik', ogirlik:'og_tushuncha', vaqt:'vq_tushuncha' },
+    measure: { uzunlik:'mm_cm', ogirlik:'og_g_kg', vaqt:'vq_soat' },
+    aylantirish: { uzunlik:'aylantirish', ogirlik:'og_aylantirish', vaqt:'vq_aylantirish' },
+    taqqoslash: { uzunlik:'taqqoslash', ogirlik:'og_taqqoslash', vaqt:'vq_taqqoslash' },
+    amallar: { uzunlik:'amallar', ogirlik:'og_amallar', vaqt:'vq_amallar' }
+  };
+  return (m[kind] && m[kind][currentDomain]) || 'uzunlik';
 }
 
 function runMeasureGame(v) {
@@ -1328,9 +1423,9 @@ function runMeasureGame(v) {
       <div id="mFb" class="feedback-box"></div></div>`;
   }
   window._mPick = (btn, i) => {
-    const fb = document.getElementById('mFb');
-    if (window._mOpts[i] === window._mAns) { ok++; recordAnswer(currentDomain==='ogirlik'?'og_g_kg':(currentDomain==='vaqt'?'vq_soat':'mm_cm'),true,15); btn.classList.add('correct'); document.querySelectorAll('#mOpts button').forEach(b=>b.disabled=true); fb.className='feedback-box show ok'; fb.innerHTML='✅ To‘g‘ri: '+window._mAns; setTimeout(()=>{idx++;draw();},900); }
-    else { recordAnswer('mm_cm',false,0); btn.classList.add('wrong'); btn.disabled=true; fb.className='feedback-box show err'; fb.innerHTML='💡 Diqqat bilan qarang!'; }
+    const fb = document.getElementById('mFb'), tp = getDomainTopic('measure');
+    if (window._mOpts[i] === window._mAns) { ok++; recordAnswer(tp,true,15); btn.classList.add('correct'); document.querySelectorAll('#mOpts button').forEach(b=>b.disabled=true); fb.className='feedback-box show ok'; fb.innerHTML='✅ To‘g‘ri: '+window._mAns; setTimeout(()=>{idx++;draw();},900); }
+    else { recordAnswer(tp,false,0); btn.classList.add('wrong'); btn.disabled=true; fb.className='feedback-box show err'; fb.innerHTML='💡 Diqqat bilan qarang!'; }
   };
   draw();
 }
@@ -1351,7 +1446,7 @@ function runMemoryGame(v) {
     c.f = true; sel.push(i); draw();
     if (sel.length === 2) {
       const [a,b] = sel;
-      if (cards[a].p === cards[b].p) { cards[a].m = cards[b].m = true; matched++; sel=[]; recordAnswer('aylantirish',true,12); setTimeout(draw,300); }
+      if (cards[a].p === cards[b].p) { cards[a].m = cards[b].m = true; matched++; sel=[]; recordAnswer(getDomainTopic('aylantirish'),true,12); setTimeout(draw,300); }
       else { playErr(); setTimeout(()=>{ cards[a].f=cards[b].f=false; sel=[]; draw(); }, 700); }
     }
   };
@@ -1378,9 +1473,9 @@ function runErrorFinderGame(v) {
       <div id="efFb" class="feedback-box"></div></div>`;
   }
   window._efPick = (btn, i) => {
-    const fb = document.getElementById('efFb');
-    if (window._efOpts[i] === window._efWrong) { ok++; recordAnswer('taqqoslash',true,15); btn.classList.add('correct'); document.querySelectorAll('#efOpts button').forEach(b=>b.disabled=true); fb.className='feedback-box show ok'; fb.innerHTML='✅ '+window._efExp; setTimeout(()=>{idx++;draw();},1100); }
-    else { recordAnswer('taqqoslash',false,0); btn.classList.add('wrong'); btn.disabled=true; fb.className='feedback-box show err'; fb.innerHTML='💡 Bu to‘g‘ri yozilgan!'; }
+    const fb = document.getElementById('efFb'), tp = getDomainTopic('taqqoslash');
+    if (window._efOpts[i] === window._efWrong) { ok++; recordAnswer(tp,true,15); btn.classList.add('correct'); document.querySelectorAll('#efOpts button').forEach(b=>b.disabled=true); fb.className='feedback-box show ok'; fb.innerHTML='✅ '+window._efExp; setTimeout(()=>{idx++;draw();},1100); }
+    else { recordAnswer(tp,false,0); btn.classList.add('wrong'); btn.disabled=true; fb.className='feedback-box show err'; fb.innerHTML='💡 Bu to‘g‘ri yozilgan!'; }
   };
   draw();
 }
@@ -1388,9 +1483,17 @@ function runErrorFinderGame(v) {
 function runSortGame(v) {
   let r = 0, ok = 0, pool = [], chosen = [];
   function load() {
-    const set = currentDomain==='ogirlik' ? [{t:`${randInt(3,9)*100} g`,v:500},{t:`${randInt(2,6)} kg`,v:3000},{t:`${randInt(2,5)} s`,v:200000},{t:`${randInt(1,3)} t`,v:1000000}]
-      : (currentDomain==='vaqt' ? [{t:`${randInt(20,50)} sek`,v:30},{t:`${randInt(2,10)} min`,v:300},{t:`${randInt(2,5)} soat`,v:10000},{t:`${randInt(1,3)} sutka`,v:90000}]
-      : [{t:`${randInt(3,8)*10} mm`,v:50},{t:`${randInt(10,15)} cm`,v:120},{t:`${randInt(2,6)} dm`,v:400},{t:`${randInt(1,3)} m`,v:1500}]);
+    let set;
+    if (currentDomain==='ogirlik') {
+      const g1=randInt(3,9)*100, k1=randInt(2,6), s1=randInt(2,5), t1=randInt(1,3);
+      set = [{t:`${g1} g`,v:g1},{t:`${k1} kg`,v:k1*1000},{t:`${s1} s`,v:s1*100000},{t:`${t1} t`,v:t1*1000000}];
+    } else if (currentDomain==='vaqt') {
+      const s1=randInt(20,50), m1=randInt(2,10), h1=randInt(2,5), d1=randInt(1,3);
+      set = [{t:`${s1} sek`,v:s1},{t:`${m1} min`,v:m1*60},{t:`${h1} soat`,v:h1*3600},{t:`${d1} sutka`,v:d1*86400}];
+    } else {
+      const mm1=randInt(3,8)*10, cm1=randInt(10,18), dm1=randInt(3,8), m1=randInt(1,3);
+      set = [{t:`${mm1} mm`,v:mm1},{t:`${cm1} cm`,v:cm1*10},{t:`${dm1} dm`,v:dm1*100},{t:`${m1} m`,v:m1*1000}];
+    }
     pool = shuffle(set); chosen = []; draw();
   }
   function draw() {
@@ -1405,8 +1508,9 @@ function runSortGame(v) {
   window._sAdd = i => { chosen.push(pool.splice(i,1)[0]); draw(); };
   window._sRem = i => { pool.push(chosen.splice(i,1)[0]); draw(); };
   window._sChk = () => {
-    if (chosen.every((c,i)=>i===0||chosen[i-1].v<=c.v)) { ok++; recordAnswer('taqqoslash',true,18); r++; load(); }
-    else { recordAnswer('taqqoslash',false,0); document.getElementById('sFb').className='feedback-box show err'; document.getElementById('sFb').innerHTML='💡 Qayta tartiblang!'; }
+    const tp = getDomainTopic('taqqoslash');
+    if (chosen.every((c,i)=>i===0||chosen[i-1].v<=c.v)) { ok++; recordAnswer(tp,true,18); r++; load(); }
+    else { recordAnswer(tp,false,0); document.getElementById('sFb').className='feedback-box show err'; document.getElementById('sFb').innerHTML='💡 Qayta tartiblang!'; }
   };
   load();
 }
@@ -1430,7 +1534,7 @@ function runBuilderGame(v) {
   }
   window._bAdd = i => {
     used.push(cfg.b[i]); cur += cfg.b[i].v;
-    if (cur === cfg.t[idx].v) { recordAnswer('amallar',true,18); idx++; cur=0; used=[]; draw(); }
+    if (cur === cfg.t[idx].v) { recordAnswer(getDomainTopic('amallar'),true,18); idx++; cur=0; used=[]; draw(); }
     else { draw(); if (cur > cfg.t[idx].v) { playErr(); const fb=document.getElementById('bFb'); fb.className='feedback-box show err'; fb.textContent='💡 Oshib ketdi! Ortiqchasini bosing.'; } }
   };
   window._bPop = i => { cur -= used[i].v; used.splice(i,1); draw(); };
@@ -1659,11 +1763,13 @@ function exportCSV() {
   const rows = [['Ism','Sinf','Login','Ball','Yulduz']];
   getAllStudentsMerged().forEach(s => rows.push([s.name, s.klass, s.login, s.score||0, s.stars||0]));
   const b = new Blob(['\uFEFF'+rows.map(r=>r.join(',')).join('\n')], {type:'text/csv;charset=utf-8;'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'olchovlar_reyting.csv'; a.click();
+  const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'olchovlar_reyting.csv'; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
 }
 function exportJSON() {
   const b = new Blob([JSON.stringify(getAllStudentsMerged(),null,2)], {type:'application/json'});
-  const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'olchovlar_reyting.json'; a.click();
+  const u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = 'olchovlar_reyting.json'; a.click();
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
 }
 
 /* =========================================================================
@@ -1762,9 +1868,9 @@ function renderImGuess(box) {
     <div id="imGNext" style="display:none;margin-top:10px;"><button class="btn btn-primary" onclick="guessIdx++;renderImGuess(document.getElementById('imagineContent'))">Keyingi ➡️</button></div>`;
 }
 function pickImGuess(btn, i) {
-  const fb = document.getElementById('imGFb');
-  if (window._imOpts[i] === window._imAns) { recordAnswer(currentDomain==='ogirlik'?'og_tushuncha':(currentDomain==='vaqt'?'vq_tushuncha':'uzunlik'),true,12); btn.classList.add('correct'); document.querySelectorAll('#imGOpts button').forEach(b=>b.disabled=true); fb.className='feedback-box show ok'; fb.innerHTML='✅ Ofarin! Aynan '+window._imAns; document.getElementById('imGNext').style.display='block'; }
-  else { recordAnswer('uzunlik',false,0); btn.classList.add('wrong'); btn.disabled=true; fb.className='feedback-box show err'; fb.innerHTML='😄 Yana bir o‘ylab ko‘ring!'; }
+  const fb = document.getElementById('imGFb'), tp = getDomainTopic('tushuncha');
+  if (window._imOpts[i] === window._imAns) { recordAnswer(tp,true,12); btn.classList.add('correct'); document.querySelectorAll('#imGOpts button').forEach(b=>b.disabled=true); fb.className='feedback-box show ok'; fb.innerHTML='✅ Ofarin! Aynan '+window._imAns; document.getElementById('imGNext').style.display='block'; }
+  else { recordAnswer(tp,false,0); btn.classList.add('wrong'); btn.disabled=true; fb.className='feedback-box show err'; fb.innerHTML='😄 Yana bir o‘ylab ko‘ring!'; }
 }
 
 /* INIT ON WINDOW LOAD */
